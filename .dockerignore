@@ -1,0 +1,12 @@
+**
+!Dockerfile
+!requirements.txt
+!nimbusdesk/
+!nimbusdesk/**
+!tests/
+!tests/**
+!config/
+!config/baseline.json
+!config/candidate.json
+!config/local.env
+**/__pycache__/

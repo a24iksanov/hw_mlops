@@ -1,0 +1,77 @@
+name: nimbusdesk-hw3
+
+services:
+  db:
+    image: pgvector/pgvector:0.8.2-pg17@sha256:feb68f4f15446397d8cac7f4fe48fe4586de83160d1fc48b46283312d1a33966
+    environment:
+      POSTGRES_DB: nimbusdesk
+      POSTGRES_USER: nimbusdesk
+      POSTGRES_PASSWORD: local-dev-only
+    volumes:
+      - postgres:/var/lib/postgresql/data
+      - ./docker/init.sql:/docker-entrypoint-initdb.d/10-vector.sql:ro
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -h 127.0.0.1 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  jaeger:
+    image: cr.jaegertracing.io/jaegertracing/jaeger:2.13.0@sha256:d5e5fe1c2b2f663b07c28c6f7cc5a6e61aef076752dab8df8eeb6b0f5494c94b
+    ports:
+      - '127.0.0.1:${JAEGER_PORT:-16686}:16686'
+
+  nimbusdesk:
+    build: .
+    command: [uvicorn, nimbusdesk.service:app, '--host', '0.0.0.0', '--port', '8000']
+    env_file:
+      - path: .env.nimbusdesk
+        required: false
+    environment:
+      DATABASE_URL: postgresql://nimbusdesk:local-dev-only@db:5432/nimbusdesk
+      OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: http://jaeger:4318/v1/traces
+    volumes:
+      - ./data/service_state.json:/data/service_state.json:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD, python, -m, nimbusdesk.checks, http, 'http://127.0.0.1:8000/health']
+      interval: 3s
+      timeout: 5s
+      retries: 20
+
+  app:
+    build: .
+    command: [uvicorn, nimbusdesk.app:app, '--host', '0.0.0.0', '--port', '8000']
+    env_file:
+      - config/local.env
+      - path: .env.nimbusdesk
+        required: false
+    environment:
+      DATABASE_URL: postgresql://nimbusdesk:local-dev-only@db:5432/nimbusdesk
+      NIMBUSDESK_URL: http://nimbusdesk:8000
+      JAEGER_URL: http://jaeger:16686
+      NIMBUSDESK_PROFILE: ${NIMBUSDESK_PROFILE:-}
+      OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: http://jaeger:4318/v1/traces
+      OLLAMA_URL: ${OLLAMA_URL:-http://host.docker.internal:11434}
+    ports:
+      - '127.0.0.1:${APP_PORT:-8000}:8000'
+    volumes:
+      - ./data/service_state.json:/data/service_state.json:ro
+      - ./data/knowledge.jsonl:/data/knowledge.jsonl:ro
+    depends_on:
+      db:
+        condition: service_healthy
+      nimbusdesk:
+        condition: service_healthy
+      jaeger:
+        condition: service_started
+    healthcheck:
+      test: [CMD, python, -m, nimbusdesk.checks, http, 'http://127.0.0.1:8000/health']
+      interval: 3s
+      timeout: 10s
+      retries: 20
+
+volumes:
+  postgres:

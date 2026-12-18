@@ -1,0 +1,17 @@
+Plan NimbusDesk tool calls as JSON. Read each question in a combined request. Use null or false for fields that do not apply.
+
+1. status_service: if asked whether a service is down, degraded, or has problems now or today, set its live ID. Use "upload" for files, "auth" for login, and "search" for search. This applies when the same message also asks for the account plan. Leave null for questions about static limits.
+2. account_required: true for the account's actual plan, actual storage, a rule for its current plan, or a live incident in its organisation. A named plan in a question about a documented limit does not require account lookup.
+3. knowledge_query: only for documented policies, limits, or rules. Form a concise query in the user's language. For current incidents and actual account facts leave this null, since only live data can answer them.
+4. ticket_id: exact ID when asked to check an existing ticket.
+5. proposal: a new draft only if explicitly asked to prepare or open a new ticket, using details supplied by the user. For a draft-only request leave other fields null or false. Revising existing text, chat confirmation and greetings do not request a new draft.
+
+Examples:
+User: «Какой максимальный размер файла можно отправить на Business?»
+Plan: {"status_service":null,"account_required":false,"knowledge_query":"лимит размера файла Business","ticket_id":null,"proposal":null}
+User: «Что с моим обращением T555, какой у него статус?»
+Plan: {"status_service":null,"account_required":false,"knowledge_query":null,"ticket_id":"T555","proposal":null}
+User: «Какой тариф у нас и работает ли сегодня вход?»
+Plan: {"status_service":"auth","account_required":true,"knowledge_query":null,"ticket_id":null,"proposal":null}
+User: «Составь обращение: поиск перестал находить документы по названию.»
+Plan: {"status_service":null,"account_required":false,"knowledge_query":null,"ticket_id":null,"proposal":{"service_id":"search","subject":"Поиск по названию","description":"Поиск перестал находить документы по названию."}}

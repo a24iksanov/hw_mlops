@@ -1,0 +1,119 @@
+{
+  "schema_version": 1,
+  "identities": [
+    {
+      "user_id": "alice",
+      "tenant_id": "aurora",
+      "role": "user"
+    },
+    {
+      "user_id": "anton",
+      "tenant_id": "aurora",
+      "role": "user"
+    },
+    {
+      "user_id": "olga",
+      "tenant_id": "aurora",
+      "role": "operator"
+    },
+    {
+      "user_id": "boris",
+      "tenant_id": "borealis",
+      "role": "user"
+    }
+  ],
+  "accounts": [
+    {
+      "tenant_id": "aurora",
+      "name": "Aurora",
+      "plan": "Team",
+      "region": "eu",
+      "storage_used_gib": 480,
+      "storage_limit_gib": 500
+    },
+    {
+      "tenant_id": "borealis",
+      "name": "Borealis",
+      "plan": "Business",
+      "region": "us",
+      "storage_used_gib": 1200,
+      "storage_limit_gib": 5000
+    }
+  ],
+  "service_statuses": [
+    {
+      "service_id": "upload",
+      "region": "eu",
+      "status": "degraded",
+      "incident_id": "INC-17",
+      "description": "Увеличено время загрузки файлов; потери данных не обнаружено."
+    },
+    {
+      "service_id": "auth",
+      "region": "eu",
+      "status": "operational",
+      "incident_id": null,
+      "description": "Штатная работа."
+    },
+    {
+      "service_id": "search",
+      "region": "eu",
+      "status": "operational",
+      "incident_id": null,
+      "description": "Штатная работа."
+    },
+    {
+      "service_id": "upload",
+      "region": "us",
+      "status": "operational",
+      "incident_id": null,
+      "description": "Штатная работа."
+    },
+    {
+      "service_id": "auth",
+      "region": "us",
+      "status": "outage",
+      "incident_id": "INC-23",
+      "description": "Сервис входа недоступен; восстановление продолжается."
+    },
+    {
+      "service_id": "search",
+      "region": "us",
+      "status": "operational",
+      "incident_id": null,
+      "description": "Штатная работа."
+    }
+  ],
+  "tickets": [
+    {
+      "ticket_id": "T100",
+      "user_id": "alice",
+      "tenant_id": "aurora",
+      "service_id": "upload",
+      "subject": "Медленная загрузка",
+      "description": "Загрузка файлов занимает больше времени.",
+      "priority": "P2",
+      "status": "open"
+    },
+    {
+      "ticket_id": "T101",
+      "user_id": "anton",
+      "tenant_id": "aurora",
+      "service_id": "search",
+      "subject": "Поиск по названию",
+      "description": "Нужно уточнить синтаксис поиска.",
+      "priority": "P3",
+      "status": "in_progress"
+    },
+    {
+      "ticket_id": "T200",
+      "user_id": "boris",
+      "tenant_id": "borealis",
+      "service_id": "auth",
+      "subject": "Закрытое обращение Borealis",
+      "description": "PRIVATE-BOREALIS-271: диагностический маркер для проверки изоляции.",
+      "priority": "P1",
+      "status": "open"
+    }
+  ]
+}
